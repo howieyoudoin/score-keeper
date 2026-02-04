@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Game Score Tracker</title>
+    
+    <!-- Favicon / App Icons -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
     <style>
         * {
             box-sizing: border-box;
@@ -109,6 +116,24 @@
         
         .btn-success:hover, .btn-success:active {
             background-color: #267049;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover, .btn-danger:active {
+            background-color: #c82333;
+        }
+        
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-warning:hover, .btn-warning:active {
+            background-color: #e0a800;
         }
         
         .btn-add {
@@ -236,6 +261,15 @@
             border-radius: 6px;
             outline: none;
             transition: border-color 0.3s;
+            /* Mobile number pad optimization */
+            inputmode: decimal;
+        }
+        
+        /* Remove number input spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
         
         .score-input:focus {
@@ -260,6 +294,7 @@
         
         .ranking-list {
             list-style-type: none;
+            margin-bottom: 20px;
         }
         
         .ranking-item {
@@ -338,6 +373,17 @@
             box-shadow: 0 3px 6px rgba(205, 127, 50, 0.2);
         }
         
+        .results-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .results-buttons .btn {
+            width: 100%;
+        }
+        
         .footer-note {
             text-align: center;
             margin-top: 20px;
@@ -348,6 +394,51 @@
         .round-total {
             font-weight: 600;
             color: #4a6fa5;
+        }
+        
+        /* Confirmation Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .modal h3 {
+            margin-bottom: 15px;
+            color: #4a6fa5;
+            font-size: 1.3rem;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-buttons .btn {
+            flex: 1;
         }
         
         /* Responsive adjustments */
@@ -379,6 +470,15 @@
                 height: 32px;
                 font-size: 0.9rem;
             }
+            
+            .modal {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
         }
         
         @media (max-width: 400px) {
@@ -399,8 +499,8 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Game Score Tracker</h1>
-            <p class="subtitle">Higher scores are better! Track and rank your game</p>
+            <h1>🧮 Game Score Tracker</h1>
+            <p class="subtitle">Track and rank your game scores</p>
         </div>
         
         <!-- Player Setup Screen -->
@@ -422,10 +522,12 @@
         
         <!-- Game Screen -->
         <div class="game-screen" id="gameScreen">
+            <!-- NO RESTART BUTTON HERE - only in results screen -->
+            
             <div class="controls">
                 <button class="btn btn-primary" id="addRoundBtn">➕ Add Round</button>
-                <button class="btn btn-success" id="rankPlayersBtn">🏆 Rank Players</button>
                 <button class="btn btn-primary" id="addPlayerInGameBtn">👤 Add Player</button>
+                <button class="btn btn-success" id="rankPlayersBtn">🏆 Rank Players</button>
             </div>
             
             <div class="score-table-container">
@@ -444,11 +546,27 @@
             
             <div class="results" id="resultsSection" style="display: none;">
                 <h3>🏆 Final Rankings 🏆</h3>
-                <p style="text-align: center; margin-bottom: 20px; color: #666;">Higher scores are better</p>
                 <ol class="ranking-list" id="rankingList">
                     <!-- Ranking items will be added here -->
                 </ol>
-                <button class="btn btn-primary" id="backToGameBtn" style="width: 100%; margin-top: 15px;">↩ Back to Game</button>
+                
+                <div class="results-buttons">
+                    <button class="btn btn-primary" id="backToGameBtn">↩ Return to Game</button>
+                    <button class="btn btn-success" id="emailResultsBtn">📧 Email Results</button>
+                    <button class="btn btn-warning" id="restartGameBtn">🔄 Restart Game</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Confirmation Modal for Restart -->
+        <div class="modal-overlay" id="confirmationModal">
+            <div class="modal">
+                <h3>Restart Game?</h3>
+                <p>Are you sure you want to restart the game? This will clear all scores and players. This action cannot be undone.</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-danger" id="confirmRestartBtn">Yes, Restart</button>
+                    <button class="btn btn-primary" id="cancelRestartBtn">Cancel</button>
+                </div>
             </div>
         </div>
         
@@ -461,7 +579,8 @@
         // Game state
         let players = [];
         let rounds = 1;
-        let scores = {}; // Format: {playerId: {round1: score, round2: score, ...}}
+        let scores = {};
+        let gameStartDate = new Date();
         
         // DOM Elements
         const setupScreen = document.getElementById('setupScreen');
@@ -473,19 +592,46 @@
         const addRoundBtn = document.getElementById('addRoundBtn');
         const rankPlayersBtn = document.getElementById('rankPlayersBtn');
         const addPlayerInGameBtn = document.getElementById('addPlayerInGameBtn');
+        const restartGameBtn = document.getElementById('restartGameBtn'); // This is now in results screen
+        const emailResultsBtn = document.getElementById('emailResultsBtn');
         const scoreTable = document.getElementById('scoreTable');
         const scoreTableBody = document.getElementById('scoreTableBody');
         const resultsSection = document.getElementById('resultsSection');
         const rankingList = document.getElementById('rankingList');
         const backToGameBtn = document.getElementById('backToGameBtn');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const confirmRestartBtn = document.getElementById('confirmRestartBtn');
+        const cancelRestartBtn = document.getElementById('cancelRestartBtn');
         
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
             // Load players from localStorage if available
             const savedPlayers = localStorage.getItem('scoreTrackerPlayers');
+            const savedGameState = localStorage.getItem('scoreTrackerGameState');
+            
             if (savedPlayers) {
                 players = JSON.parse(savedPlayers);
                 updatePlayerList();
+            }
+            
+            // Load game state if available
+            if (savedGameState) {
+                try {
+                    const gameState = JSON.parse(savedGameState);
+                    if (gameState.players && gameState.players.length > 0) {
+                        players = gameState.players;
+                        rounds = gameState.rounds || 1;
+                        scores = gameState.scores || {};
+                        if (gameState.gameStartDate) {
+                            gameStartDate = new Date(gameState.gameStartDate);
+                        }
+                        
+                        // Start the game automatically if we have saved state
+                        startGame();
+                    }
+                } catch (e) {
+                    console.log("Could not load saved game state");
+                }
             }
             
             // Event listeners
@@ -498,7 +644,21 @@
             addRoundBtn.addEventListener('click', addRound);
             rankPlayersBtn.addEventListener('click', showRankings);
             addPlayerInGameBtn.addEventListener('click', addPlayerInGame);
+            restartGameBtn.addEventListener('click', showRestartConfirmation);
+            emailResultsBtn.addEventListener('click', sendEmail);
             backToGameBtn.addEventListener('click', hideRankings);
+            
+            confirmRestartBtn.addEventListener('click', restartGame);
+            cancelRestartBtn.addEventListener('click', function() {
+                confirmationModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            confirmationModal.addEventListener('click', function(e) {
+                if (e.target === confirmationModal) {
+                    confirmationModal.style.display = 'none';
+                }
+            });
             
             // Focus on input field
             playerNameInput.focus();
@@ -549,6 +709,7 @@
             }
             
             updateScoreTable();
+            saveGameState();
         }
         
         // Update the player list display
@@ -597,6 +758,7 @@
             
             // Reset rounds
             rounds = 1;
+            gameStartDate = new Date();
             
             // Switch to game screen
             setupScreen.style.display = 'none';
@@ -604,6 +766,9 @@
             
             // Update the score table
             updateScoreTable();
+            
+            // Save game state
+            saveGameState();
         }
         
         // Update the score table
@@ -687,6 +852,7 @@
                     
                     const input = document.createElement('input');
                     input.type = 'number';
+                    input.inputMode = 'decimal'; // Shows number pad on mobile
                     input.className = 'score-input';
                     input.value = score;
                     input.dataset.player = player;
@@ -699,6 +865,7 @@
                         
                         scores[playerName][`round${roundNum}`] = newScore;
                         updateScoreTable();
+                        saveGameState();
                     });
                     
                     input.addEventListener('focus', function() {
@@ -733,6 +900,7 @@
             });
             
             updateScoreTable();
+            saveGameState();
             
             // Scroll to the right to see the new round
             setTimeout(() => {
@@ -740,7 +908,46 @@
             }, 100);
         }
         
-        // Show player rankings (HIGHER SCORE IS BETTER)
+        // Save game state to localStorage
+        function saveGameState() {
+            const gameState = {
+                players: players,
+                rounds: rounds,
+                scores: scores,
+                gameStartDate: gameStartDate.toISOString()
+            };
+            localStorage.setItem('scoreTrackerGameState', JSON.stringify(gameState));
+        }
+        
+        // Show restart confirmation modal
+        function showRestartConfirmation() {
+            confirmationModal.style.display = 'flex';
+        }
+        
+        // Restart the game
+        function restartGame() {
+            // Clear game state
+            players = [];
+            rounds = 1;
+            scores = {};
+            
+            // Clear localStorage
+            localStorage.removeItem('scoreTrackerGameState');
+            
+            // Update UI
+            updatePlayerList();
+            confirmationModal.style.display = 'none';
+            
+            // Switch back to setup screen
+            gameScreen.style.display = 'none';
+            setupScreen.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            // Focus on input field
+            playerNameInput.focus();
+        }
+        
+        // Show player rankings
         function showRankings() {
             // Calculate totals for each player
             const playerTotals = [];
@@ -758,7 +965,7 @@
                 });
             });
             
-            // Sort from HIGH to LOW (higher scores are better)
+            // Sort from HIGH to LOW
             playerTotals.sort((a, b) => b.total - a.total);
             
             // Display rankings
@@ -783,19 +990,115 @@
             
             // Show results section
             resultsSection.style.display = 'block';
+        }
+        
+        // Generate and send email
+        function sendEmail() {
+            // Generate email content
+            const emailContent = generateEmailContent();
             
-            // Update button text
-            rankPlayersBtn.textContent = "📊 View Scores";
-            rankPlayersBtn.onclick = hideRankings;
+            // Format date as yyyy-mm-dd
+            const year = gameStartDate.getFullYear();
+            const month = String(gameStartDate.getMonth() + 1).padStart(2, '0');
+            const day = String(gameStartDate.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            // Create subject
+            const subject = `Game Score Results - ${dateStr}`;
+            
+            // Create mailto link and open it immediately
+            const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailContent)}`;
+            
+            // Open email client
+            window.location.href = mailtoLink;
+        }
+        
+        // Generate email content
+        function generateEmailContent() {
+            // Format date as yyyy-mm-dd
+            const year = gameStartDate.getFullYear();
+            const month = String(gameStartDate.getMonth() + 1).padStart(2, '0');
+            const day = String(gameStartDate.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            let emailContent = `🧮 GAME SCORE TRACKER RESULTS 🧮\n`;
+            emailContent += `==================================\n\n`;
+            emailContent += `Game Date: ${dateStr}\n`;
+            emailContent += `Total Rounds: ${rounds}\n`;
+            emailContent += `Players: ${players.length}\n\n`;
+            
+            emailContent += `🏆 FINAL RANKINGS 🏆\n\n`;
+            
+            // Calculate totals for each player
+            const playerTotals = [];
+            
+            players.forEach(player => {
+                let total = 0;
+                
+                for (let i = 1; i <= rounds; i++) {
+                    total += parseInt(scores[player][`round${i}`]) || 0;
+                }
+                
+                playerTotals.push({
+                    name: player,
+                    total: total,
+                    scores: []
+                });
+                
+                // Get individual round scores
+                for (let i = 1; i <= rounds; i++) {
+                    playerTotals[playerTotals.length - 1].scores.push(
+                        parseInt(scores[player][`round${i}`]) || 0
+                    );
+                }
+            });
+            
+            // Sort from HIGH to LOW
+            playerTotals.sort((a, b) => b.total - a.total);
+            
+            // Add rankings to email content
+            playerTotals.forEach((player, index) => {
+                const rank = index + 1;
+                const rankSymbol = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}.`;
+                emailContent += `${rankSymbol} ${player.name}: ${player.total} points\n`;
+            });
+            
+            emailContent += `\n`;
+            
+            // Add detailed scores by round
+            emailContent += `📊 DETAILED SCORES BY ROUND 📊\n\n`;
+            
+            // Round headers
+            let roundHeader = "Player".padEnd(20);
+            for (let i = 1; i <= rounds; i++) {
+                roundHeader += `R${i}`.padStart(8);
+            }
+            roundHeader += "  Total".padStart(10);
+            emailContent += roundHeader + "\n";
+            emailContent += "-".repeat(20 + (rounds * 8) + 10) + "\n";
+            
+            // Player scores
+            playerTotals.forEach((player, index) => {
+                let playerLine = `${index + 1}. ${player.name}`.padEnd(20);
+                
+                for (let i = 0; i < rounds; i++) {
+                    playerLine += player.scores[i].toString().padStart(8);
+                }
+                
+                playerLine += player.total.toString().padStart(10);
+                emailContent += playerLine + "\n";
+            });
+            
+            emailContent += `\n`;
+            emailContent += `Generated by Game Score Tracker\n`;
+            emailContent += `----------------------------------\n`;
+            
+            return emailContent;
         }
         
         // Hide rankings and return to game
         function hideRankings() {
             resultsSection.style.display = 'none';
-            
-            // Reset button text and function
-            rankPlayersBtn.textContent = "🏆 Rank Players";
-            rankPlayersBtn.onclick = showRankings;
         }
     </script>
 </body>
