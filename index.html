@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Score Keeper" />
     <meta name="theme-color" content="#000000" />
-    <!-- Score Keeper v2.2.0 -->
+    <!-- Score Keeper v2.4.0 -->
     <title>Score Keeper</title>
 
     <!-- Favicon / App Icons -->
@@ -117,6 +117,117 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calc-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: none;
+            border-radius: 999px;
+            width: 34px;
+            height: 32px;
+            cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.12s ease;
+        }
+
+        .calc-icon-btn:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .calc-modal {
+            max-width: 320px;
+            padding: 16px;
+        }
+
+        .calc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .calc-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .calc-display {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            text-align: right;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-expr {
+            font-size: 0.78rem;
+            color: var(--muted);
+            min-height: 18px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .calc-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .calc-utility-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-key {
+            height: 46px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+
+        .calc-key:active {
+            transform: scale(0.95);
+            opacity: 0.85;
+        }
+
+        .calc-key.op {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .calc-key.eq {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: transparent;
         }
 
         /* Sun / Moon Pill Theme Toggle (matching GoDik) */
@@ -816,7 +927,22 @@
                 <div class="brand">
                     <span class="brand-title"><img src="icon.svg" alt="" width="24" height="24" style="border-radius: 6px; display: block;" /> Score Keeper</span>
                 </div>
-                <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
+                <div class="top-actions">
+                    <button type="button" class="calc-icon-btn" id="calcToggleBtn" aria-label="Open Score Calculator" title="Score Calculator">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="4" y="2" width="16" height="20" rx="2"/>
+                            <line x1="8" y1="6" x2="16" y2="6"/>
+                            <line x1="8" y1="10" x2="8" y2="10.01"/>
+                            <line x1="12" y1="10" x2="12" y2="10.01"/>
+                            <line x1="16" y1="10" x2="16" y2="10.01"/>
+                            <line x1="8" y1="14" x2="8" y2="14.01"/>
+                            <line x1="12" y1="14" x2="12" y2="14.01"/>
+                            <line x1="16" y1="14" x2="16" y2="14.01"/>
+                            <line x1="8" y1="18" x2="8" y2="18.01"/>
+                            <line x1="12" y1="18" x2="16" y2="18"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
                     <span class="theme-pill-opt sun-opt" aria-hidden="true">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                             <circle cx="12" cy="12" r="4"/>
@@ -828,7 +954,8 @@
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                         </svg>
                     </span>
-                </button>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -878,11 +1005,7 @@
                     <ol class="ranking-list" id="rankingList"></ol>
 
                     <div class="results-actions">
-                        <div class="share-options">
-                            <button class="btn btn-success" id="emailResultsBtn">Email Results</button>
-                            <button class="btn btn-primary" id="copyResultsBtn">Copy Results</button>
-                        </div>
-                        <button class="btn btn-secondary" id="showResultsCardBtn">Show Results Card</button>
+                        <button class="btn btn-primary" id="showResultsCardBtn">Show Results Card</button>
                         <div class="restart-options">
                             <button class="btn btn-outline-warning" id="restartSamePlayersBtn">Restart with Current Players</button>
                             <button class="btn btn-outline-danger" id="restartNewPlayersBtn">Restart with New Players</button>
@@ -926,7 +1049,44 @@
                 <pre class="results-card-pre" id="resultsCardContent"></pre>
                 <div class="modal-buttons">
                     <button class="btn btn-secondary" id="closeResultsCardBtn">Close</button>
-                    <button class="btn btn-primary" id="copyCardResultsBtn">Copy Results</button>
+                    <button class="btn btn-primary" id="copyCardResultsBtn">Copy</button>
+                    <button class="btn btn-success" id="emailResultsBtn">Email</button>
+                </div>
+            </div>
+        </div>
+        <!-- Quick Score Calculator Modal -->
+        <div class="modal-overlay" id="calcModal">
+            <div class="modal calc-modal">
+                <div class="calc-header">
+                    <h3>Score Calculator</h3>
+                    <button type="button" class="btn btn-secondary btn-sm" id="calcCloseBtn">Close</button>
+                </div>
+                <div class="calc-display">
+                    <div class="calc-expr" id="calcExpr"></div>
+                    <div class="calc-value" id="calcValue">0</div>
+                </div>
+                <div class="calc-utility-row">
+                    <button type="button" class="btn btn-secondary btn-sm" id="calcClearBtn">Clear</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="calcBackBtn">⌫</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="calcCopyBtn">Copy Result</button>
+                </div>
+                <div class="calc-grid" id="calcGrid">
+                    <button type="button" class="calc-key" data-val="7">7</button>
+                    <button type="button" class="calc-key" data-val="8">8</button>
+                    <button type="button" class="calc-key" data-val="9">9</button>
+                    <button type="button" class="calc-key op" data-val="/">÷</button>
+                    <button type="button" class="calc-key" data-val="4">4</button>
+                    <button type="button" class="calc-key" data-val="5">5</button>
+                    <button type="button" class="calc-key" data-val="6">6</button>
+                    <button type="button" class="calc-key op" data-val="*">×</button>
+                    <button type="button" class="calc-key" data-val="1">1</button>
+                    <button type="button" class="calc-key" data-val="2">2</button>
+                    <button type="button" class="calc-key" data-val="3">3</button>
+                    <button type="button" class="calc-key op" data-val="-">−</button>
+                    <button type="button" class="calc-key" data-val="0">0</button>
+                    <button type="button" class="calc-key" data-val=".">.</button>
+                    <button type="button" class="calc-key eq" data-val="=">=</button>
+                    <button type="button" class="calc-key op" data-val="+">+</button>
                 </div>
             </div>
         </div>
@@ -964,7 +1124,7 @@
             localStorage.setItem('scoreTrackerTheme', nextIsLight ? 'light' : 'dark');
         });
 
-        const APP_VERSION = '2.2.0';
+        const APP_VERSION = '2.4.0';
 
         // Game state
         let players = [];
@@ -986,7 +1146,6 @@
         const restartSamePlayersBtn = document.getElementById('restartSamePlayersBtn');
         const restartNewPlayersBtn = document.getElementById('restartNewPlayersBtn');
         const emailResultsBtn = document.getElementById('emailResultsBtn');
-        const copyResultsBtn = document.getElementById('copyResultsBtn');
         const showResultsCardBtn = document.getElementById('showResultsCardBtn');
         const resultsCardModal = document.getElementById('resultsCardModal');
         const resultsCardContent = document.getElementById('resultsCardContent');
@@ -1050,9 +1209,6 @@
             rankPlayersBtn.addEventListener('click', showRankings);
             addPlayerInGameBtn.addEventListener('click', openAddPlayerModal);
             emailResultsBtn.addEventListener('click', sendEmail);
-            copyResultsBtn.addEventListener('click', function() {
-                copyResultsToClipboard(copyResultsBtn);
-            });
             showResultsCardBtn.addEventListener('click', openResultsCard);
             closeResultsCardBtn.addEventListener('click', closeResultsCard);
             copyCardResultsBtn.addEventListener('click', function() {
@@ -1550,6 +1706,134 @@
 
             return emailContent;
         }
+
+        // Quick Score Calculator
+        (function() {
+            const calcModal = document.getElementById('calcModal');
+            const calcToggleBtn = document.getElementById('calcToggleBtn');
+            const calcCloseBtn = document.getElementById('calcCloseBtn');
+            const calcClearBtn = document.getElementById('calcClearBtn');
+            const calcBackBtn = document.getElementById('calcBackBtn');
+            const calcCopyBtn = document.getElementById('calcCopyBtn');
+            const calcExprEl = document.getElementById('calcExpr');
+            const calcValueEl = document.getElementById('calcValue');
+            const calcGrid = document.getElementById('calcGrid');
+
+            let expr = '';
+            let justEvaluated = false;
+
+            function safeEval(str) {
+                if (!str) return 0;
+                const cleaned = str.replace(/[+\-*/.]+$/, '');
+                if (!cleaned || !/^[0-9+\-*/. ]+$/.test(cleaned)) return null;
+                try {
+                    const result = Function('"use strict"; return (' + cleaned + ')')();
+                    if (typeof result !== 'number' || !isFinite(result)) return null;
+                    return Math.round(result * 10000) / 10000;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function renderCalc() {
+                calcExprEl.textContent = expr.replace(/\*/g, '×').replace(/\//g, '÷');
+                if (!expr) {
+                    calcValueEl.textContent = '0';
+                    return;
+                }
+                const live = safeEval(expr);
+                calcValueEl.textContent = live !== null ? String(live) : expr;
+            }
+
+            function appendVal(val) {
+                const isOp = ['+', '-', '*', '/'].includes(val);
+                if (val === '=') {
+                    const res = safeEval(expr);
+                    if (res !== null) {
+                        expr = String(res);
+                        justEvaluated = true;
+                        renderCalc();
+                    }
+                    return;
+                }
+                if (justEvaluated && !isOp) {
+                    expr = '';
+                }
+                justEvaluated = false;
+
+                if (isOp) {
+                    if (!expr && val !== '-') return;
+                    if (/[+\-*/]$/.test(expr)) {
+                        expr = expr.slice(0, -1) + val;
+                    } else {
+                        expr += val;
+                    }
+                } else {
+                    expr += val;
+                }
+                renderCalc();
+            }
+
+            calcToggleBtn.addEventListener('click', () => {
+                calcModal.style.display = 'flex';
+            });
+
+            calcCloseBtn.addEventListener('click', () => {
+                calcModal.style.display = 'none';
+            });
+
+            calcModal.addEventListener('click', (e) => {
+                if (e.target === calcModal) calcModal.style.display = 'none';
+            });
+
+            calcClearBtn.addEventListener('click', () => {
+                expr = '';
+                justEvaluated = false;
+                renderCalc();
+            });
+
+            calcBackBtn.addEventListener('click', () => {
+                expr = expr.slice(0, -1);
+                justEvaluated = false;
+                renderCalc();
+            });
+
+            calcGrid.addEventListener('click', (e) => {
+                const key = e.target.closest('.calc-key');
+                if (key) appendVal(key.dataset.val);
+            });
+
+            calcCopyBtn.addEventListener('click', () => {
+                const evaluated = safeEval(expr);
+                const textToCopy = evaluated !== null ? String(evaluated) : (calcValueEl.textContent || '0');
+                const onSuccess = () => {
+                    calcCopyBtn.textContent = '✓ Copied!';
+                    setTimeout(() => {
+                        calcCopyBtn.textContent = 'Copy Result';
+                    }, 1500);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(textToCopy).then(onSuccess).catch(() => fallbackCopy(textToCopy, onSuccess));
+                } else {
+                    fallbackCopy(textToCopy, onSuccess);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (calcModal.style.display !== 'flex') return;
+                if (e.key === 'Escape') {
+                    calcModal.style.display = 'none';
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    appendVal('=');
+                } else if (e.key === 'Backspace') {
+                    expr = expr.slice(0, -1);
+                    renderCalc();
+                } else if (/^[0-9+\-*/.]$/.test(e.key)) {
+                    appendVal(e.key);
+                }
+            });
+        })();
     </script>
 </body>
 </html>
