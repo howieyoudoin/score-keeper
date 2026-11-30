@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Score Keeper" />
     <meta name="theme-color" content="#000000" />
-    <!-- Score Keeper v2.4.0 -->
+    <!-- Score Keeper v2.5.0 -->
     <title>Score Keeper</title>
 
     <!-- Favicon / App Icons -->
@@ -228,6 +228,172 @@
             background: var(--accent);
             color: #ffffff;
             border-color: transparent;
+        }
+
+        .menu-wrap {
+            position: relative;
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 220px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 6px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+            z-index: 60;
+        }
+
+        body.light-mode .menu-dropdown {
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        .menu-dropdown.open {
+            display: block;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.15s ease;
+        }
+
+        a.menu-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .version-footer {
+            text-align: center;
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button.menu-item {
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        button.menu-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .instructions-modal {
+            max-width: 560px;
+            max-height: 85dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .instructions-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .instructions-modal-header h3 {
+            margin: 0;
+            font-size: 1.08rem;
+        }
+
+        .instructions-modal-body {
+            padding: 16px 18px 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .instr-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        .instr-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 8px;
+        }
+
+        .instr-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .instr-card h4 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .instr-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .instr-card li {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding-left: 14px;
+            position: relative;
+            line-height: 1.45;
+        }
+
+        .instr-card li::before {
+            content: "•";
+            position: absolute;
+            left: 2px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .pill-inline {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
         }
 
         /* Sun / Moon Pill Theme Toggle (matching GoDik) */
@@ -928,7 +1094,7 @@
                     <span class="brand-title"><img src="icon.svg" alt="" width="24" height="24" style="border-radius: 6px; display: block;" /> Score Keeper</span>
                 </div>
                 <div class="top-actions">
-                    <button type="button" class="calc-icon-btn" id="calcToggleBtn" aria-label="Open Score Calculator" title="Score Calculator">
+                    <button type="button" class="calc-icon-btn" id="calcToggleBtn" aria-label="Open Calculator" title="Calculator">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="4" y="2" width="16" height="20" rx="2"/>
                             <line x1="8" y1="6" x2="16" y2="6"/>
@@ -942,19 +1108,37 @@
                             <line x1="12" y1="18" x2="16" y2="18"/>
                         </svg>
                     </button>
-                    <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
-                    <span class="theme-pill-opt sun-opt" aria-hidden="true">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                            <circle cx="12" cy="12" r="4"/>
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-                        </svg>
-                    </span>
-                    <span class="theme-pill-opt moon-opt" aria-hidden="true">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                        </svg>
-                    </span>
-                    </button>
+                    <div class="menu-wrap">
+                        <button type="button" class="calc-icon-btn" id="menuToggleBtn" aria-label="Open Menu" aria-expanded="false" title="Menu">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                <line x1="4" y1="7" x2="20" y2="7"/>
+                                <line x1="4" y1="12" x2="20" y2="12"/>
+                                <line x1="4" y1="17" x2="20" y2="17"/>
+                            </svg>
+                        </button>
+                        <div class="menu-dropdown" id="headerMenu" role="menu">
+                            <div class="menu-item">
+                                <span>Theme</span>
+                                <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
+                                    <span class="theme-pill-opt sun-opt" aria-hidden="true">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                            <circle cx="12" cy="12" r="4"/>
+                                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                                        </svg>
+                                    </span>
+                                    <span class="theme-pill-opt moon-opt" aria-hidden="true">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </div>
+                            <button type="button" class="menu-item" id="openInstructionsBtn" role="menuitem">
+                                <span>Instructions</span>
+                                <span style="color: var(--muted); font-size: 0.85rem;">→</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </header>
@@ -1058,7 +1242,7 @@
         <div class="modal-overlay" id="calcModal">
             <div class="modal calc-modal">
                 <div class="calc-header">
-                    <h3>Score Calculator</h3>
+                    <h3>Calculator</h3>
                     <button type="button" class="btn btn-secondary btn-sm" id="calcCloseBtn">Close</button>
                 </div>
                 <div class="calc-display">
@@ -1087,6 +1271,71 @@
                     <button type="button" class="calc-key" data-val=".">.</button>
                     <button type="button" class="calc-key eq" data-val="=">=</button>
                     <button type="button" class="calc-key op" data-val="+">+</button>
+                </div>
+            </div>
+        </div>
+        <!-- Instructions Flyover Overlay -->
+        <div class="modal-overlay" id="instructionsModal">
+            <div class="modal instructions-modal">
+                <div class="instructions-modal-header">
+                    <h3>Instructions</h3>
+                    <button type="button" class="calc-icon-btn" id="closeInstructionsBtn" aria-label="Close Instructions" title="Close" style="width: 32px; height: 32px; font-size: 0.95rem; font-weight: 700;">✕</button>
+                </div>
+                <div class="instructions-modal-body">
+                    <div class="instr-card">
+                        <div class="instr-step">
+                            <span class="instr-badge">1</span>
+                            <h4>Add Players &amp; Start</h4>
+                        </div>
+                        <ul>
+                            <li>Type a player's name and tap <span class="pill-inline">Add</span> (or press Enter).</li>
+                            <li>Add at least <strong>2 players</strong>, then tap <span class="pill-inline">Start Game</span>.</li>
+                            <li>Tap <span class="pill-inline">+ Add Player</span> mid-game to add someone anytime.</li>
+                        </ul>
+                    </div>
+                    <div class="instr-card">
+                        <div class="instr-step">
+                            <span class="instr-badge">2</span>
+                            <h4>Enter Scores &amp; Rounds</h4>
+                        </div>
+                        <ul>
+                            <li>Tap any cell under <span class="pill-inline">R1</span>, <span class="pill-inline">R2</span>, etc. to enter round scores.</li>
+                            <li>Tap <span class="pill-inline">+ Add Round</span> to append a new round column.</li>
+                            <li><strong>Player</strong> (left) and <strong>Total</strong> (right) stay pinned while scrolling across rounds.</li>
+                        </ul>
+                    </div>
+                    <div class="instr-card">
+                        <div class="instr-step">
+                            <span class="instr-badge">3</span>
+                            <h4>Calculator</h4>
+                        </div>
+                        <ul>
+                            <li>Tap the <strong>calculator icon</strong> in the top bar to sum card or tile points.</li>
+                            <li>Tap <span class="pill-inline">Copy Result</span>, close the calculator, and paste into any score cell.</li>
+                        </ul>
+                    </div>
+                    <div class="instr-card">
+                        <div class="instr-step">
+                            <span class="instr-badge">4</span>
+                            <h4>Rankings &amp; Results Card</h4>
+                        </div>
+                        <ul>
+                            <li>Tap <span class="pill-inline">Rank Players</span> to view standings sorted high to low.</li>
+                            <li>Tap <span class="pill-inline">← Return to Game</span> to go back and edit scores.</li>
+                            <li>Tap <span class="pill-inline">Show Results Card</span> to <span class="pill-inline">Close</span>, <span class="pill-inline">Copy</span>, or <span class="pill-inline">Email</span> the summary.</li>
+                        </ul>
+                    </div>
+                    <div class="instr-card">
+                        <div class="instr-step">
+                            <span class="instr-badge">5</span>
+                            <h4>Restart &amp; Auto-Save</h4>
+                        </div>
+                        <ul>
+                            <li><span class="pill-inline">Restart with Current Players</span> resets scores to Round 1 with the same group.</li>
+                            <li><span class="pill-inline">Restart with New Players</span> wipes scores and players for a new group.</li>
+                            <li>Your active game is saved automatically in your browser.</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1124,7 +1373,7 @@
             localStorage.setItem('scoreTrackerTheme', nextIsLight ? 'light' : 'dark');
         });
 
-        const APP_VERSION = '2.4.0';
+        const APP_VERSION = '2.5.0';
 
         // Game state
         let players = [];
@@ -1831,6 +2080,53 @@
                     renderCalc();
                 } else if (/^[0-9+\-*/.]$/.test(e.key)) {
                     appendVal(e.key);
+                }
+            });
+        })();
+
+        // Hamburger menu toggle
+        (function() {
+            const menuToggleBtn = document.getElementById('menuToggleBtn');
+            const headerMenu = document.getElementById('headerMenu');
+
+            function closeMenu() {
+                headerMenu.classList.remove('open');
+                menuToggleBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            menuToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = headerMenu.classList.toggle('open');
+                menuToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!headerMenu.contains(e.target) && e.target !== menuToggleBtn) {
+                    closeMenu();
+                }
+            });
+
+            const openInstructionsBtn = document.getElementById('openInstructionsBtn');
+            const instructionsModal = document.getElementById('instructionsModal');
+            const closeInstructionsBtn = document.getElementById('closeInstructionsBtn');
+
+            openInstructionsBtn.addEventListener('click', () => {
+                closeMenu();
+                instructionsModal.style.display = 'flex';
+            });
+
+            closeInstructionsBtn.addEventListener('click', () => {
+                instructionsModal.style.display = 'none';
+            });
+
+            instructionsModal.addEventListener('click', (e) => {
+                if (e.target === instructionsModal) instructionsModal.style.display = 'none';
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeMenu();
+                    instructionsModal.style.display = 'none';
                 }
             });
         })();
