@@ -295,7 +295,7 @@
             background: var(--bg-elevated);
         }
 
-        .instructions-modal {
+        .modal.instructions-modal {
             max-width: 560px;
             max-height: 85dvh;
             display: flex;
@@ -308,46 +308,47 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 18px;
+            padding: 13px 16px;
             border-bottom: 1px solid var(--border);
             background: var(--bg-card);
         }
 
-        .instructions-modal-header h3 {
+        .modal .instructions-modal-header h3 {
             margin: 0;
-            font-size: 1.08rem;
+            font-size: 1.04rem;
+            line-height: 1;
         }
 
         .instructions-modal-body {
-            padding: 16px 18px 20px;
+            padding: 14px 14px 16px;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .instr-card {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 14px;
+            padding: 12px 14px;
         }
 
         .instr-step {
             display: flex;
             align-items: center;
-            gap: 9px;
-            margin-bottom: 8px;
+            gap: 8px;
+            margin-bottom: 5px;
         }
 
         .instr-badge {
-            width: 24px;
-            height: 24px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background: var(--accent);
             color: #ffffff;
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
@@ -356,7 +357,7 @@
         }
 
         .instr-card h4 {
-            font-size: 0.96rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--text);
         }
@@ -365,15 +366,15 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
 
         .instr-card li {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: var(--text-secondary);
-            padding-left: 14px;
+            padding-left: 12px;
             position: relative;
-            line-height: 1.45;
+            line-height: 1.38;
         }
 
         .instr-card li::before {
